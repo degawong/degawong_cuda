@@ -1,0 +1,116 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 30,
+    "patch": 0
+  },
+
+  "vendor": {
+    "dega": {
+      "description": "Linux CUDA development presets"
+    }
+  },
+
+  "configurePresets": [
+    {
+      "name": "base-config",
+      "hidden": true,
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/out/build/${presetName}",
+      "installDir": "${sourceDir}/out/install/${presetName}",
+      "cacheVariables": {
+        "CMAKE_CXX_STANDARD": "17",
+        "CMAKE_CUDA_STANDARD": "17",
+        "CMAKE_EXPORT_COMPILE_COMMANDS": true,
+        "CMAKE_POSITION_INDEPENDENT_CODE": true,
+        "CMAKE_CUDA_SEPARABLE_COMPILATION": true,
+        "CMAKE_BUILD_RPATH_USE_ORIGIN": true,
+        "CMAKE_CUDA_ARCHITECTURES": "75;80;86"
+      },
+      "environment": {
+        "PATH": "/usr/local/cuda/bin:${env:PATH}",
+        "LD_LIBRARY_PATH": "/usr/local/cuda/lib64:${env:LD_LIBRARY_PATH}"
+      }
+    },
+
+    {
+      "name": "debug",
+      "hidden": true,
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug"
+      }
+    },
+
+    {
+      "name": "release",
+      "hidden": true,
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release"
+      }
+    },
+
+    {
+      "name": "linux-x64-debug",
+      "inherits": [ "base-config", "debug" ],
+      "displayName": "🐧 Linux x64 Debug",
+      "description": "Build for debugging CUDA and C++ code on Linux"
+    },
+
+    {
+      "name": "linux-x64-release",
+      "inherits": [ "base-config", "release" ],
+      "displayName": "🚀 Linux x64 Release",
+      "description": "Optimized release build for CUDA workloads on Linux"
+    }
+  ],
+
+  "buildPresets": [
+    {
+      "name": "base-build",
+      "hidden": true,
+      "jobs": 8
+    },
+    {
+      "name": "linux-x64-debug",
+      "inherits": "base-build",
+      "configurePreset": "linux-x64-debug"
+    },
+    {
+      "name": "linux-x64-release",
+      "inherits": "base-build",
+      "configurePreset": "linux-x64-release"
+    }
+  ],
+
+  "testPresets": [
+    {
+      "name": "release-tests",
+      "inherits": "base-build",
+      "configurePreset": "linux-x64-release",
+      "execution": {
+        "noTestsAction": "error"
+      }
+    }
+  ],
+
+  "packagePresets": [
+    {
+      "name": "release-package",
+      "configurePreset": "linux-x64-release",
+      "generators": [ "TGZ" ]
+    }
+  ],
+
+  "workflowPresets": [
+    {
+      "name": "full-release",
+      "steps": [
+        { "type": "configure", "name": "linux-x64-release" },
+        { "type": "build", "name": "linux-x64-release" },
+        { "type": "test", "name": "release-tests" },
+        { "type": "package", "name": "release-package" }
+      ]
+    }
+  ]
+}

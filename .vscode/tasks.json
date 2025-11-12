@@ -1,0 +1,32 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "CMake Configure",
+            "type": "shell",
+            "command": "cmake -S ${workspaceFolder} -B ${command:cmake.buildDirectory}",
+            "group": "build",
+            "problemMatcher": []
+        },
+        {
+            "label": "CMake Build",
+            "type": "shell",
+            "command": "cmake --build ${command:cmake.buildDirectory} --target ${command:cmake.launchTargetName} --config Debug",
+            "group": "build",
+            "problemMatcher": []
+        },
+        {
+            "label": "CMake Clean",
+            "type": "shell",
+            "command": "cmake --build ${command:cmake.buildDirectory} --target clean",
+            "group": "build",
+            "problemMatcher": []
+        },
+        {
+            "label": "CMake Rebuild",
+            "dependsOn": ["CMake Clean", "CMake Build"],
+            "group": "build",
+            "problemMatcher": []
+        }
+    ]
+}

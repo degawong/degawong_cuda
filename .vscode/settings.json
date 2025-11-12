@@ -1,0 +1,8 @@
+{
+    "files.associations": {
+        "*.py": "python",
+        "chrono": "cpp",
+        "vector": "cpp",
+        "iostream": "cpp"
+    }
+}
